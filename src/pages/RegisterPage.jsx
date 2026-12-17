@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function RegisterPage({ onSwitchToLogin }) {
+export default function RegisterPage() {
   const { register } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +35,7 @@ export default function RegisterPage({ onSwitchToLogin }) {
         email: email.trim(),
         password,
       });
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -43,6 +46,14 @@ export default function RegisterPage({ onSwitchToLogin }) {
   return (
     <div className="auth-layout">
       <div className="auth-card animate-enter">
+        <button
+          type="button"
+          className="auth-back-btn"
+          onClick={() => navigate('/')}
+        >
+          &larr; Back to Home
+        </button>
+
         <div className="brand-mark">
           <span className="brand-dot" aria-hidden="true">
             S
@@ -109,7 +120,11 @@ export default function RegisterPage({ onSwitchToLogin }) {
 
         <p className="auth-switch">
           Already have an account?{' '}
-          <button type="button" className="link-btn" onClick={onSwitchToLogin}>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => navigate('/login')}
+          >
             Log in
           </button>
         </p>

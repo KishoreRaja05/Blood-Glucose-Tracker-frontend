@@ -50,13 +50,24 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function updateProfile(payload) {
+    const data = await authApi.updateMe(payload);
+    if (data.token) {
+      setStoredToken(data.token);
+    }
+    setUser(data.user);
+    return data.user;
+  }
+
   function logout() {
     setStoredToken(null);
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, updateProfile, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -49,6 +49,11 @@ export const authApi = {
       body: JSON.stringify(payload),
     }),
   me: () => apiRequest('/auth/me'),
+  updateMe: (payload) =>
+    apiRequest('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export const readingsApi = {
@@ -57,6 +62,8 @@ export const readingsApi = {
     if (params.date) query.set('date', params.date);
     if (params.from) query.set('from', params.from);
     if (params.to) query.set('to', params.to);
+    if (params.page) query.set('page', String(params.page));
+    if (params.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return apiRequest(`/readings${qs ? `?${qs}` : ''}`);
   },
@@ -80,5 +87,35 @@ export const reportsApi = {
   getByDate: (date) => {
     const qs = date ? `?date=${encodeURIComponent(date)}` : '';
     return apiRequest(`/reports${qs}`);
+  },
+  getDaily: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/reports/daily${qs}`);
+  },
+  getMonthToDate: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/reports/month-to-date${qs}`);
+  },
+  getMonthly: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/reports/monthly${qs}`);
+  },
+  getAnalytics: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/reports/analytics${qs}`);
+  },
+};
+
+export const dashboardApi = {
+  get: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/dashboard${qs}`);
+  },
+};
+
+export const analyticsApi = {
+  get: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/analytics${qs}`);
   },
 };
