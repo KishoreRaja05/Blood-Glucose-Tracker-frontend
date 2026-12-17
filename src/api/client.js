@@ -1,8 +1,22 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:8003/api';
 
+const TOKEN_KEY = 'sweety_token';
+
+export function getStoredToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setStoredToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
 export async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem('sweety_token');
+  const token = getStoredToken();
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -16,7 +30,55 @@ export async function apiRequest(path, options = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || 'Request failed');
+    const error = new Error(data.error || 'Request failed');
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
+
+export const authApi = {
+  register: (payload) =>
+    apiRequest('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload) =>
+    apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  me: () => apiRequest('/auth/me'),
+};
+
+export const readingsApi = {
+  list: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.date) query.set('date', params.date);
+    if (params.from) query.set('from', params.from);
+    if (params.to) query.set('to', params.to);
+    const qs = query.toString();
+    return apiRequest(`/readings${qs ? `?${qs}` : ''}`);
+  },
+  create: (payload) =>
+    apiRequest('/readings', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id, payload) =>
+    apiRequest(`/readings/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id) =>
+    apiRequest(`/readings/${id}`, {
+      method: 'DELETE',
+    }),
+};
+
+export const reportsApi = {
+  getByDate: (date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/reports${qs}`);
+  },
+};
