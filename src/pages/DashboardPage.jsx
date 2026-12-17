@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import ReportCard from '../components/ReportCard';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
+import GlucoseChart from '../components/GlucoseChart';
 import {
   getTodayDateString,
   shiftDateString,
@@ -15,6 +16,7 @@ export default function DashboardPage() {
   const today = getTodayDateString();
   const [selectedDate, setSelectedDate] = useState(today);
   const [reports, setReports] = useState(null);
+  const [trendReadings, setTrendReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [editingReading, setEditingReading] = useState(null);
@@ -27,6 +29,18 @@ export default function DashboardPage() {
     try {
       const data = await reportsApi.getByDate(targetDate);
       setReports(data);
+
+      const mtd = data?.monthToDate?.range;
+      if (mtd?.from && mtd?.to) {
+        const trendRes = await readingsApi.list({
+          from: mtd.from,
+          to: mtd.to,
+          limit: 150,
+        });
+        setTrendReadings(trendRes.readings || []);
+      } else {
+        setTrendReadings([]);
+      }
     } catch (err) {
       setLoadError(err.message || 'Unable to load reports.');
     } finally {
@@ -193,6 +207,12 @@ export default function DashboardPage() {
             onDelete={handleDeleteReading}
           />
         </section>
+
+        <GlucoseChart
+          readings={trendReadings}
+          rangeLabel={reports?.monthToDate?.range?.label}
+          loading={loading}
+        />
       </main>
     </div>
   );
