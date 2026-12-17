@@ -8,6 +8,7 @@ export default function ReadingList({
   deletingId,
   onEdit,
   onDelete,
+  onAddClick,
 }) {
   return (
     <section
@@ -35,9 +36,18 @@ export default function ReadingList({
           </div>
           <h4>No readings for {dateLabel}</h4>
           <p>
-            Use the form to add your first reading for Morning, After breakfast,
-            After lunch, or After dinner.
+            Add your first reading for Morning, After breakfast, After lunch, or
+            After dinner.
           </p>
+          {onAddClick && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm empty-cta-btn"
+              onClick={onAddClick}
+            >
+              + Add Reading
+            </button>
+          )}
         </div>
       ) : (
         <ul className="reading-list">

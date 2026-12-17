@@ -1,29 +1,185 @@
-import { useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { readingsApi } from './api/client';
 import { useAuth } from './context/AuthContext';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
+import ErrorBoundary from './components/ErrorBoundary';
+import ReadingModal from './components/ReadingModal';
+import { getTodayDateString } from './utils/readingValidation';
+
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+
+function ProtectedRoute({ user, children }) {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
+
+function GuestOnlyRoute({ user, children }) {
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+}
+
+function LoadingScreen({ label = 'Loading your glucose tracker...' }) {
+  return (
+    <div className="loading-screen">
+      <div className="pulse-loader" aria-label="Loading Sweety" />
+      <p>{label}</p>
+    </div>
+  );
+}
 
 export default function App() {
   const { user, loading } = useAuth();
-  const [authMode, setAuthMode] = useState('login');
+  const [selectedDate, setSelectedDate] = useState(() => getTodayDateString());
+  const [dailyReadings, setDailyReadings] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingReading, setEditingReading] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(''), 3200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const handleDailyReadingsLoaded = useCallback((rows) => {
+    setDailyReadings(rows);
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setDailyReadings([]);
+      return undefined;
+    }
+    let active = true;
+    readingsApi
+      .list({ date: selectedDate })
+      .then((res) => {
+        if (active) setDailyReadings(res.readings || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, selectedDate, refreshKey]);
+
+  function handleOpenAddModal() {
+    setEditingReading(null);
+    setModalOpen(true);
+  }
+
+  function handleOpenEditModal(reading) {
+    setEditingReading(reading);
+    setModalOpen(true);
+  }
+
+  function handleCloseModal() {
+    setModalOpen(false);
+    setEditingReading(null);
+  }
+
+  async function handleSaveReading(payload, editId) {
+    if (editId) {
+      await readingsApi.update(editId, payload);
+      setToast('Reading updated.');
+    } else {
+      await readingsApi.create(payload);
+      setToast('Reading saved.');
+    }
+
+    handleCloseModal();
+    if (payload.date !== selectedDate) {
+      setSelectedDate(payload.date);
+    }
+    setRefreshKey((k) => k + 1);
+  }
 
   if (loading) {
-    return (
-      <div className="loading-screen">
-        <div className="pulse-loader" aria-label="Loading Sweety" />
-        <p>Loading your glucose tracker...</p>
-      </div>
-    );
+    return <LoadingScreen />;
   }
 
-  if (!user) {
-    return authMode === 'login' ? (
-      <LoginPage onSwitchToRegister={() => setAuthMode('register')} />
-    ) : (
-      <RegisterPage onSwitchToLogin={() => setAuthMode('login')} />
-    );
-  }
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingScreen label="Loading page..." />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/login"
+            element={
+              <GuestOnlyRoute user={user}>
+                <LoginPage />
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestOnlyRoute user={user}>
+                <RegisterPage />
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute user={user}>
+                <DashboardPage
+                  selectedDate={selectedDate}
+                  onDateChange={setSelectedDate}
+                  onOpenAddModal={handleOpenAddModal}
+                  onOpenEditModal={handleOpenEditModal}
+                  onDailyReadingsLoaded={handleDailyReadingsLoaded}
+                  refreshKey={refreshKey}
+                  toast={toast}
+                  onNotify={setToast}
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute user={user}>
+                <AnalyticsPage
+                  selectedDate={selectedDate}
+                  onDateChange={setSelectedDate}
+                  onOpenAddModal={handleOpenAddModal}
+                  refreshKey={refreshKey}
+                />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute user={user}>
+                <ProfilePage onOpenAddModal={handleOpenAddModal} />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
 
-  return <DashboardPage />;
+      {user && (
+        <ReadingModal
+          isOpen={modalOpen}
+          selectedDate={selectedDate}
+          dailyReadings={dailyReadings}
+          editingReading={editingReading}
+          onClose={handleCloseModal}
+          onSave={handleSaveReading}
+        />
+      )}
+    </ErrorBoundary>
+  );
 }
