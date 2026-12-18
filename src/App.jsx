@@ -12,16 +12,13 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ReadingsPage = lazy(() => import('./pages/ReadingsPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const DoctorLoginPage = lazy(() => import('./pages/DoctorLoginPage'));
 const DoctorPatientsPage = lazy(() => import('./pages/DoctorPatientsPage'));
-
-function ProtectedRoute({ user, children }) {
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
-}
+const DoctorReadingsPage = lazy(() => import('./pages/DoctorReadingsPage'));
+const DoctorAnalyticsPage = lazy(() => import('./pages/DoctorAnalyticsPage'));
 
 function GuestOnlyRoute({ user, isDoctor, children }) {
   if (user) {
@@ -32,10 +29,27 @@ function GuestOnlyRoute({ user, isDoctor, children }) {
 
 function DoctorRoute({ user, isDoctor, children }) {
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/doctor/login" replace />;
   }
   if (!isDoctor) {
     return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+}
+
+function PatientRoute({ user, isDoctor, children }) {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (isDoctor) {
+    return <Navigate to="/doctor" replace />;
+  }
+  return children;
+}
+
+function DoctorLoginRoute({ user, isDoctor, children }) {
+  if (user) {
+    return <Navigate to={isDoctor ? '/doctor' : '/dashboard'} replace />;
   }
   return children;
 }
@@ -143,41 +157,57 @@ export default function App() {
             }
           />
           <Route
+            path="/doctor/login"
+            element={
+              <DoctorLoginRoute user={user} isDoctor={isDoctor}>
+                <DoctorLoginPage />
+              </DoctorLoginRoute>
+            }
+          />
+          <Route
             path="/dashboard"
             element={
-              <ProtectedRoute user={user}>
+              <PatientRoute user={user} isDoctor={isDoctor}>
                 <DashboardPage
                   selectedDate={selectedDate}
                   onDateChange={setSelectedDate}
-                  onOpenAddModal={canAddReading ? handleOpenAddModal : undefined}
+                  onOpenAddModal={handleOpenAddModal}
                   onOpenEditModal={handleOpenEditModal}
                   onDailyReadingsLoaded={handleDailyReadingsLoaded}
                   refreshKey={refreshKey}
                   toast={toast}
                   onNotify={setToast}
                 />
-              </ProtectedRoute>
+              </PatientRoute>
+            }
+          />
+          <Route
+            path="/readings"
+            element={
+              <PatientRoute user={user} isDoctor={isDoctor}>
+                <ReadingsPage />
+              </PatientRoute>
             }
           />
           <Route
             path="/analytics"
             element={
-              <ProtectedRoute user={user}>
+              <PatientRoute user={user} isDoctor={isDoctor}>
                 <AnalyticsPage
                   selectedDate={selectedDate}
                   onDateChange={setSelectedDate}
-                  onOpenAddModal={canAddReading ? handleOpenAddModal : undefined}
+                  onOpenAddModal={handleOpenAddModal}
                   refreshKey={refreshKey}
                 />
-              </ProtectedRoute>
+              </PatientRoute>
             }
           />
           <Route
             path="/profile"
             element={
-              <ProtectedRoute user={user}>
-                <ProfilePage onOpenAddModal={canAddReading ? handleOpenAddModal : undefined} />
-              </ProtectedRoute>
+              <PatientRoute user={user} isDoctor={isDoctor}>
+                <ProfilePage onOpenAddModal={handleOpenAddModal} />
+              </PatientRoute>
             }
           />
           <Route
@@ -185,6 +215,22 @@ export default function App() {
             element={
               <DoctorRoute user={user} isDoctor={isDoctor}>
                 <DoctorPatientsPage />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/doctor/readings"
+            element={
+              <DoctorRoute user={user} isDoctor={isDoctor}>
+                <DoctorReadingsPage />
+              </DoctorRoute>
+            }
+          />
+          <Route
+            path="/doctor/analytics"
+            element={
+              <DoctorRoute user={user} isDoctor={isDoctor}>
+                <DoctorAnalyticsPage />
               </DoctorRoute>
             }
           />

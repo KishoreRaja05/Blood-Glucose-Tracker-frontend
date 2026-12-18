@@ -14,6 +14,16 @@ function NavIcon({ name }) {
       </svg>
     );
   }
+  if (name === 'readings') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="sidebar-icon">
+        <path
+          d="M4 5h2v2H4V5zm0 6h2v2H4v-2zm0 6h2v2H4v-2zm4-12h12v2H8V5zm0 6h12v2H8v-2zm0 6h12v2H8v-2z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
   if (name === 'analytics') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className="sidebar-icon">
@@ -46,6 +56,7 @@ function NavIcon({ name }) {
 
 const NAV_ITEMS = [
   { id: 'dashboard', path: '/dashboard', label: 'Dashboard' },
+  { id: 'readings', path: '/readings', label: 'All Readings' },
   { id: 'analytics', path: '/analytics', label: 'Analytics' },
   { id: 'profile', path: '/profile', label: 'Profile' },
 ];
@@ -58,7 +69,11 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
   const homePath = isDoctor ? '/doctor' : '/dashboard';
   const canAddReading = Boolean(onAddReading) && !isDoctor;
   const navItems = isDoctor
-    ? [{ id: 'patients', path: '/doctor', label: 'Patients' }, ...NAV_ITEMS]
+    ? [
+        { id: 'patients', path: '/doctor', label: 'Patients' },
+        { id: 'readings', path: '/doctor/readings', label: 'All Readings' },
+        { id: 'analytics', path: '/doctor/analytics', label: 'Analytics' },
+      ]
     : NAV_ITEMS;
 
   useEffect(() => {
@@ -205,8 +220,8 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
           <button
             type="button"
             className="sidebar-user-card"
-            title={`${user.email} — Open Profile`}
-            onClick={() => handleNavClick('/profile')}
+            title={`${user.email} - ${isDoctor ? 'Open Patient Portal' : 'Open Profile'}`}
+            onClick={() => handleNavClick(isDoctor ? '/doctor' : '/profile')}
           >
             <span className="user-avatar" aria-hidden="true">
               {user.name.charAt(0).toUpperCase()}

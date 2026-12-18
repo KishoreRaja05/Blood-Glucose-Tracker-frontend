@@ -3,11 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import BrandDroplet from '../components/BrandDroplet';
 
-const DEMO_DOCTOR_EMAIL = 'doctor@sweety.app';
-const DEMO_DOCTOR_PASSWORD = 'Password123!';
-
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +23,12 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const loggedInUser = await login({ email: email.trim(), password });
-      navigate(loggedInUser?.role === 'doctor' ? '/doctor' : '/dashboard');
+      if (loggedInUser?.role === 'doctor') {
+        logout();
+        setError('Doctor accounts must use the doctor portal to sign in.');
+        return;
+      }
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -37,12 +39,6 @@ export default function LoginPage() {
   function fillDemoCredentials() {
     setEmail('demo@sweety.app');
     setPassword('Password123!');
-    setError('');
-  }
-
-  function fillDoctorCredentials() {
-    setEmail(DEMO_DOCTOR_EMAIL);
-    setPassword(DEMO_DOCTOR_PASSWORD);
     setError('');
   }
 
@@ -122,19 +118,16 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <div className="demo-box">
-          <div>
-            <strong>Doctor Demo:</strong> <code>{DEMO_DOCTOR_EMAIL}</code> /{' '}
-            <code>{DEMO_DOCTOR_PASSWORD}</code>
-          </div>
+        <p className="auth-switch">
+          Are you a doctor?{' '}
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={fillDoctorCredentials}
+            className="link-btn"
+            onClick={() => navigate('/doctor/login')}
           >
-            Fill Doctor
+            Go to Doctor Portal
           </button>
-        </div>
+        </p>
 
         <p className="auth-switch">
           New to Sweety?{' '}
