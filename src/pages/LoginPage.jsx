@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const DEMO_DOCTOR_EMAIL = 'doctor@sweety.app';
+const DEMO_DOCTOR_PASSWORD = 'Password123!';
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -21,8 +24,8 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      await login({ email: email.trim(), password });
-      navigate('/dashboard');
+      const loggedInUser = await login({ email: email.trim(), password });
+      navigate(loggedInUser?.role === 'doctor' ? '/doctor' : '/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,6 +37,24 @@ export default function LoginPage() {
     setEmail('demo@sweety.app');
     setPassword('Password123!');
     setError('');
+  }
+
+  async function enterDoctorDemo() {
+    setError('');
+    setEmail(DEMO_DOCTOR_EMAIL);
+    setPassword(DEMO_DOCTOR_PASSWORD);
+    setSubmitting(true);
+    try {
+      const loggedInUser = await login({
+        email: DEMO_DOCTOR_EMAIL,
+        password: DEMO_DOCTOR_PASSWORD,
+      });
+      navigate(loggedInUser?.role === 'doctor' ? '/doctor' : '/dashboard');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -102,7 +123,7 @@ export default function LoginPage() {
 
         <div className="demo-box">
           <div>
-            <strong>Demo Account:</strong> <code>demo@sweety.app</code> /{' '}
+            <strong>Patient Demo:</strong> <code>demo@sweety.app</code> /{' '}
             <code>Password123!</code>
           </div>
           <button
@@ -111,6 +132,22 @@ export default function LoginPage() {
             onClick={fillDemoCredentials}
           >
             Fill Demo
+          </button>
+        </div>
+
+        <div className="demo-box">
+          <div>
+            <strong>Doctor Demo:</strong> <code>{DEMO_DOCTOR_EMAIL}</code> /{' '}
+            <code>{DEMO_DOCTOR_PASSWORD}</code>
+            <span className="demo-hint"> &middot; one-click portal access</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={submitting}
+            onClick={enterDoctorDemo}
+          >
+            {submitting ? 'Opening...' : 'Enter Doctor Demo'}
           </button>
         </div>
 

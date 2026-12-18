@@ -119,3 +119,11 @@ export const analyticsApi = {
     return apiRequest(`/analytics${qs}`);
   },
 };
+
+export const doctorApi = {
+  listPatients: () => apiRequest('/doctor/patients'),
+  getPatientReports: (patientId, date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return apiRequest(`/doctor/patients/${patientId}/reports${qs}`);
+  },
+};

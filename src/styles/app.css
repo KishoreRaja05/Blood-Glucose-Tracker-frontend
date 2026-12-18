@@ -376,6 +376,14 @@ p {
   color: var(--text-muted);
 }
 
+.demo-box + .demo-box {
+  margin-top: 0.5rem;
+}
+
+.demo-hint {
+  color: var(--teal-dark);
+}
+
 .auth-switch {
   margin-top: 1.25rem;
   text-align: center;
@@ -1891,4 +1899,64 @@ p {
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
+}
+
+/* Doctor Patient Portal */
+.doctor-patients-panel {
+  margin-bottom: 1.25rem;
+}
+
+.doctor-patient-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.doctor-patient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 210px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.doctor-patient-chip:hover {
+  border-color: var(--teal);
+}
+
+.doctor-patient-chip.active {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+}
+
+.doctor-patient-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.doctor-patient-meta strong {
+  font-size: 0.95rem;
+}
+
+.doctor-patient-meta span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctor-report-caption {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
 }

@@ -66,7 +66,15 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, updateProfile, logout }}
+      value={{
+        user,
+        loading,
+        isDoctor: user?.role === 'doctor',
+        login,
+        register,
+        updateProfile,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

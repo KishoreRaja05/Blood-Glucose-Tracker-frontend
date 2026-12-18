@@ -22,6 +22,16 @@ function NavIcon({ name }) {
       </svg>
     );
   }
+  if (name === 'patients') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="sidebar-icon">
+        <path
+          d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm0 2c-3.3 0-6 1.8-6 4v2h12v-2c0-2.2-2.7-4-6-4zm7-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-.6 0-1.2.1-1.7.3 1.6 1 2.7 2.4 2.7 4.2V19h5v-2c0-2.2-2.7-4-6-4z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="sidebar-icon">
       <path
@@ -42,6 +52,12 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const isDoctor = user?.role === 'doctor';
+  const homePath = isDoctor ? '/doctor' : '/dashboard';
+  const canAddReading = Boolean(onAddReading) && !isDoctor;
+  const navItems = isDoctor
+    ? [{ id: 'patients', path: '/doctor', label: 'Patients' }, ...NAV_ITEMS]
+    : NAV_ITEMS;
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -91,7 +107,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
         <button
           type="button"
           className="brand-inline brand-btn"
-          onClick={() => handleNavClick('/dashboard')}
+          onClick={() => handleNavClick(homePath)}
         >
           <span className="brand-dot" aria-hidden="true">
             S
@@ -99,7 +115,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
           <span className="brand-title">Sweety</span>
         </button>
 
-        {onAddReading && (
+        {canAddReading && (
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -127,7 +143,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
             <button
               type="button"
               className="brand-inline brand-btn"
-              onClick={() => handleNavClick('/dashboard')}
+              onClick={() => handleNavClick(homePath)}
             >
               <span className="brand-dot" aria-hidden="true">
                 S
@@ -148,7 +164,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
             </button>
           </div>
 
-          {onAddReading && (
+          {canAddReading && (
             <button
               type="button"
               className="btn btn-primary btn-block sidebar-add-btn"
@@ -159,7 +175,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
           )}
 
           <nav className="sidebar-nav" aria-label="App Navigation">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <button

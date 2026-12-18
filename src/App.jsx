@@ -12,6 +12,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const DoctorPatientsPage = lazy(() => import('./pages/DoctorPatientsPage'));
 
 function ProtectedRoute({ user, children }) {
   if (!user) {
@@ -20,8 +21,18 @@ function ProtectedRoute({ user, children }) {
   return children;
 }
 
-function GuestOnlyRoute({ user, children }) {
+function GuestOnlyRoute({ user, isDoctor, children }) {
   if (user) {
+    return <Navigate to={isDoctor ? '/doctor' : '/dashboard'} replace />;
+  }
+  return children;
+}
+
+function DoctorRoute({ user, isDoctor, children }) {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!isDoctor) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -37,7 +48,8 @@ function LoadingScreen({ label = 'Loading your glucose tracker...' }) {
 }
 
 export default function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, isDoctor } = useAuth();
+  const canAddReading = !isDoctor;
   const [selectedDate, setSelectedDate] = useState(() => getTodayDateString());
   const [dailyReadings, setDailyReadings] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -56,7 +68,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || isDoctor) {
       setDailyReadings([]);
       return undefined;
     }
@@ -70,7 +82,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [user, selectedDate, refreshKey]);
+  }, [user, isDoctor, selectedDate, refreshKey]);
 
   function handleOpenAddModal() {
     setEditingReading(null);
@@ -115,7 +127,7 @@ export default function App() {
           <Route
             path="/login"
             element={
-              <GuestOnlyRoute user={user}>
+              <GuestOnlyRoute user={user} isDoctor={isDoctor}>
                 <LoginPage />
               </GuestOnlyRoute>
             }
@@ -123,7 +135,7 @@ export default function App() {
           <Route
             path="/register"
             element={
-              <GuestOnlyRoute user={user}>
+              <GuestOnlyRoute user={user} isDoctor={isDoctor}>
                 <RegisterPage />
               </GuestOnlyRoute>
             }
@@ -135,7 +147,7 @@ export default function App() {
                 <DashboardPage
                   selectedDate={selectedDate}
                   onDateChange={setSelectedDate}
-                  onOpenAddModal={handleOpenAddModal}
+                  onOpenAddModal={canAddReading ? handleOpenAddModal : undefined}
                   onOpenEditModal={handleOpenEditModal}
                   onDailyReadingsLoaded={handleDailyReadingsLoaded}
                   refreshKey={refreshKey}
@@ -152,7 +164,7 @@ export default function App() {
                 <AnalyticsPage
                   selectedDate={selectedDate}
                   onDateChange={setSelectedDate}
-                  onOpenAddModal={handleOpenAddModal}
+                  onOpenAddModal={canAddReading ? handleOpenAddModal : undefined}
                   refreshKey={refreshKey}
                 />
               </ProtectedRoute>
@@ -162,15 +174,23 @@ export default function App() {
             path="/profile"
             element={
               <ProtectedRoute user={user}>
-                <ProfilePage onOpenAddModal={handleOpenAddModal} />
+                <ProfilePage onOpenAddModal={canAddReading ? handleOpenAddModal : undefined} />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor"
+            element={
+              <DoctorRoute user={user} isDoctor={isDoctor}>
+                <DoctorPatientsPage />
+              </DoctorRoute>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
 
-      {user && (
+      {user && canAddReading && (
         <ReadingModal
           isOpen={modalOpen}
           selectedDate={selectedDate}
