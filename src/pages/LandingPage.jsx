@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import BrandDroplet from '../components/BrandDroplet';
 
 const PREVIEW_SLOTS = [
   { slot: 'Morning (fasting)', value: 96, band: 'In Range', tone: 'normal' },
@@ -93,9 +95,7 @@ export default function LandingPage() {
             className="brand-inline brand-btn"
             onClick={() => navigate('/')}
           >
-            <span className="brand-dot" aria-hidden="true">
-              S
-            </span>
+            <BrandDroplet />
             <div>
               <span className="brand-title">Sweety</span>
               <span className="brand-tag">Blood Glucose Tracker</span>
@@ -128,21 +128,41 @@ export default function LandingPage() {
 
       <main className="landing-main">
         <section className="hero-section">
-          <div className="hero-copy animate-enter">
-            <span className="hero-badge">
+          <motion.div
+            className="hero-copy"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <motion.span
+              className="hero-badge"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: 0.05 }}
+            >
               <span className="hero-badge-dot" aria-hidden="true" />
               4 Daily Slots &bull; Real-Time Reports
-            </span>
+            </motion.span>
 
-            <h1 className="hero-headline">
+            <motion.h1
+              className="hero-headline"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.1 }}
+            >
               Keep every blood glucose reading <span>clear, calm, and actionable.</span>
-            </h1>
+            </motion.h1>
 
-            <p className="hero-lead">
+            <motion.p
+              className="hero-lead"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.16 }}
+            >
               Sweety helps diabetes patients log up to 4 daily glucose readings,
               prevent duplicate entries, and monitor Daily, Month-to-Date, and
               Previous Month trends in one clean dashboard.
-            </p>
+            </motion.p>
 
             {demoError && (
               <div className="alert-error animate-shake" role="alert">
@@ -189,9 +209,14 @@ export default function LandingPage() {
                 <span>Daily, MTD &amp; Monthly</span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="hero-visual animate-enter" style={{ animationDelay: '120ms' }}>
+          <motion.div
+            className="hero-visual"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="preview-card float-card">
               <div className="preview-card-header">
                 <div>
@@ -238,53 +263,120 @@ export default function LandingPage() {
                 ))}
               </ul>
             </div>
-          </div>
+
+            <div className="floating-droplet-decor droplet-top-right" aria-hidden="true">
+              <svg viewBox="0 0 64 76" fill="none">
+                <defs>
+                  <linearGradient id="heroDropGlassTop" x1="12" y1="8" x2="52" y2="68" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+                    <stop offset="45%" stopColor="#C9BDE8" stopOpacity="0.82" />
+                    <stop offset="100%" stopColor="#8175B7" stopOpacity="0.9" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M32 4C32 4 9 30 9 47C9 59.7 19.3 70 32 70C44.7 70 55 59.7 55 47C55 30 32 4 32 4Z"
+                  fill="url(#heroDropGlassTop)"
+                  stroke="rgba(255,255,255,0.95)"
+                  strokeWidth="2.2"
+                />
+                <path
+                  d="M20 44C20 51.2 25.2 57 32 58"
+                  stroke="rgba(255,255,255,0.9)"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                />
+                <circle cx="24" cy="30" r="3.2" fill="rgba(255,255,255,0.85)" />
+              </svg>
+            </div>
+
+            <div className="floating-droplet-decor droplet-bottom-left" aria-hidden="true">
+              <svg viewBox="0 0 48 58" fill="none">
+                <defs>
+                  <linearGradient id="heroDropGlassBottom" x1="8" y1="6" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#E9DDF5" stopOpacity="0.9" />
+                    <stop offset="60%" stopColor="#8175B7" stopOpacity="0.78" />
+                    <stop offset="100%" stopColor="#66549B" stopOpacity="0.88" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M24 3C24 3 6 23 6 36C6 45.9 14.1 54 24 54C33.9 54 42 45.9 42 36C42 23 24 3 24 3Z"
+                  fill="url(#heroDropGlassBottom)"
+                  stroke="rgba(255,255,255,0.9)"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M15 35C15 40.2 19 44.5 24 45.2"
+                  stroke="rgba(255,255,255,0.85)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          </motion.div>
         </section>
 
         <section id="features" className="landing-section">
-          <div className="section-heading animate-enter">
+          <motion.div
+            className="section-heading"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.38 }}
+          >
             <span className="section-eyebrow">Why Sweety</span>
             <h2>Built around everyday glucose tracking</h2>
             <p className="muted-text">
               Simple enough for fast daily logging, structured enough for
               meaningful monthly insights.
             </p>
-          </div>
+          </motion.div>
 
           <div className="features-grid">
             {FEATURES.map((feature, index) => (
-              <article
+              <motion.article
                 key={feature.title}
-                className="card feature-card animate-enter"
-                style={{ animationDelay: `${index * 75}ms` }}
+                className="card feature-card"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.36, delay: index * 0.07 }}
               >
                 <div className="feature-icon" aria-hidden="true">
                   {feature.icon}
                 </div>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>
 
         <section id="how-it-works" className="landing-section">
-          <div className="section-heading animate-enter">
+          <motion.div
+            className="section-heading"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.38 }}
+          >
             <span className="section-eyebrow">How It Works</span>
             <h2>Three calm steps each day</h2>
-          </div>
+          </motion.div>
 
           <div className="steps-grid">
             {STEPS.map((item, index) => (
-              <article
+              <motion.article
                 key={item.step}
-                className="card step-card animate-enter"
-                style={{ animationDelay: `${index * 90}ms` }}
+                className="card step-card"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.36, delay: index * 0.08 }}
               >
                 <span className="step-number">{item.step}</span>
                 <h3>{item.title}</h3>
                 <p>{item.detail}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </section>

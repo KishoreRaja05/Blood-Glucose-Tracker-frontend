@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
+import BrandDroplet from './BrandDroplet';
 
 function NavIcon({ name }) {
   if (name === 'dashboard') {
@@ -109,9 +111,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
           className="brand-inline brand-btn"
           onClick={() => handleNavClick(homePath)}
         >
-          <span className="brand-dot" aria-hidden="true">
-            S
-          </span>
+          <BrandDroplet />
           <span className="brand-title">Sweety</span>
         </button>
 
@@ -145,9 +145,7 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
               className="brand-inline brand-btn"
               onClick={() => handleNavClick(homePath)}
             >
-              <span className="brand-dot" aria-hidden="true">
-                S
-              </span>
+              <BrandDroplet />
               <div>
                 <span className="brand-title">Sweety</span>
                 <span className="brand-tag">Glucose Tracker</span>
@@ -185,8 +183,18 @@ export default function Sidebar({ user, onAddReading, onLogout }) {
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(item.path)}
                 >
-                  <NavIcon name={item.id} />
-                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      className="sidebar-active-pill"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="sidebar-link-content">
+                    <NavIcon name={item.id} />
+                    <span>{item.label}</span>
+                  </span>
                 </button>
               );
             })}

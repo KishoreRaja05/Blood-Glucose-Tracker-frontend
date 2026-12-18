@@ -27,17 +27,22 @@ describe('LoginPage doctor demo', () => {
     });
   });
 
-  it('logs in as the seeded doctor and opens the portal in one click', async () => {
+  it('fills the seeded doctor credentials and navigates to /doctor on submit', async () => {
     const user = userEvent.setup();
     render(<LoginPage />);
 
-    await user.click(screen.getByRole('button', { name: /enter doctor demo/i }));
+    await user.click(screen.getByRole('button', { name: /fill doctor/i }));
+
+    expect(screen.getByLabelText('Email')).toHaveValue('doctor@sweety.app');
+    expect(screen.getByLabelText('Password')).toHaveValue('Password123!');
+    expect(loginMock).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /log in/i }));
 
     expect(loginMock).toHaveBeenCalledWith({
       email: 'doctor@sweety.app',
       password: 'Password123!',
     });
-    expect(screen.getByLabelText('Email')).toHaveValue('doctor@sweety.app');
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/doctor');
     });
@@ -48,7 +53,8 @@ describe('LoginPage doctor demo', () => {
     const user = userEvent.setup();
     render(<LoginPage />);
 
-    await user.click(screen.getByRole('button', { name: /enter doctor demo/i }));
+    await user.click(screen.getByRole('button', { name: /fill doctor/i }));
+    await user.click(screen.getByRole('button', { name: /log in/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Demo account is unavailable.'

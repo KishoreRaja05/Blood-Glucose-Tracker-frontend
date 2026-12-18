@@ -12,6 +12,7 @@ import { analyticsApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import GlucoseChart from '../components/GlucoseChart';
+import GlucoseLoader from '../components/GlucoseLoader';
 import {
   getTodayDateString,
   shiftDateString,
@@ -249,38 +250,52 @@ export default function AnalyticsPage({
             </div>
 
             {loading ? (
-              <div className="skeleton-chart" aria-busy="true" />
+              <GlucoseLoader label="Loading meal slot averages..." compact />
             ) : !bandDist || bandDist.total === 0 ? (
               <div className="empty-state compact">
                 <p>Log readings to compare averages across all 4 slots.</p>
               </div>
             ) : (
               <div className="chart-wrapper">
-                <ResponsiveContainer width="100%" height={250}>
+                <ResponsiveContainer width="100%" height={256}>
                   <BarChart
                     data={slotData}
                     margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <defs>
+                      <linearGradient id="slotBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#8175B7" />
+                        <stop offset="100%" stopColor="#66549B" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#EAE5F2" />
                     <XAxis
                       dataKey="slot"
-                      tick={{ fontSize: 12, fill: '#475569' }}
-                      stroke="#cbd5e1"
+                      tick={{ fontSize: 12, fill: '#77738A' }}
+                      stroke="#D8D0E8"
                     />
                     <YAxis
-                      tick={{ fontSize: 12, fill: '#475569' }}
-                      stroke="#cbd5e1"
+                      tick={{ fontSize: 12, fill: '#77738A' }}
+                      stroke="#D8D0E8"
                     />
                     <Tooltip
                       formatter={(val) => [`${val} mg/dl`, 'Average']}
                       labelFormatter={(_label, payload) =>
                         payload?.[0]?.payload?.fullSlot || _label
                       }
+                      contentStyle={{
+                        background: 'rgba(255, 255, 255, 0.94)',
+                        border: '1px solid #EAE5F2',
+                        borderRadius: '11px',
+                        boxShadow: '0 10px 28px rgba(102, 84, 155, 0.12)',
+                      }}
                     />
                     <Bar
                       dataKey="average"
-                      fill="#0d9488"
-                      radius={[8, 8, 0, 0]}
+                      fill="url(#slotBarGrad)"
+                      radius={[10, 10, 0, 0]}
+                      isAnimationActive={true}
+                      animationDuration={750}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -302,10 +317,7 @@ export default function AnalyticsPage({
             </div>
 
             {loading ? (
-              <div className="list-skeleton" aria-busy="true">
-                <div className="skeleton-row" />
-                <div className="skeleton-row" />
-              </div>
+              <GlucoseLoader label="Calculating range distribution..." compact />
             ) : !bandDist || bandDist.total === 0 ? (
               <div className="empty-state compact">
                 <p>No readings available yet to calculate range breakdown.</p>

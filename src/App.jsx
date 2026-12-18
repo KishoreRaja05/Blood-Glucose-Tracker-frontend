@@ -1,8 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { readingsApi } from './api/client';
 import { useAuth } from './context/AuthContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import GlucoseLoader from './components/GlucoseLoader';
 import ReadingModal from './components/ReadingModal';
 import { getTodayDateString } from './utils/readingValidation';
 
@@ -38,11 +40,10 @@ function DoctorRoute({ user, isDoctor, children }) {
   return children;
 }
 
-function LoadingScreen({ label = 'Loading your glucose tracker...' }) {
+function LoadingScreen({ label = 'Loading Sweety...' }) {
   return (
     <div className="loading-screen">
-      <div className="pulse-loader" aria-label="Loading Sweety" />
-      <p>{label}</p>
+      <GlucoseLoader label={label} />
     </div>
   );
 }
@@ -120,8 +121,9 @@ export default function App() {
   }
 
   return (
-    <ErrorBoundary>
-      <Suspense fallback={<LoadingScreen label="Loading page..." />}>
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingScreen label="Preparing your glucose insights..." />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route
@@ -190,16 +192,17 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {user && canAddReading && (
-        <ReadingModal
-          isOpen={modalOpen}
-          selectedDate={selectedDate}
-          dailyReadings={dailyReadings}
-          editingReading={editingReading}
-          onClose={handleCloseModal}
-          onSave={handleSaveReading}
-        />
-      )}
-    </ErrorBoundary>
+        {user && canAddReading && (
+          <ReadingModal
+            isOpen={modalOpen}
+            selectedDate={selectedDate}
+            dailyReadings={dailyReadings}
+            editingReading={editingReading}
+            onClose={handleCloseModal}
+            onSave={handleSaveReading}
+          />
+        )}
+      </ErrorBoundary>
+    </MotionConfig>
   );
 }

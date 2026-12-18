@@ -5,6 +5,25 @@ import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import { getTodayDateString } from '../utils/readingValidation';
 
+const PREFS_STORAGE_KEY = 'sweety_preferences';
+
+function loadPreferences() {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (raw) {
+      return {
+        dateFormat: 'DD-MM-YYYY',
+        timeFormat: '12 Hours',
+        notifications: true,
+        ...JSON.parse(raw),
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { dateFormat: 'DD-MM-YYYY', timeFormat: '12 Hours', notifications: true };
+}
+
 function formatMemberSince(isoDate) {
   if (!isoDate) return '—';
   const parsed = new Date(isoDate);
@@ -37,6 +56,19 @@ export default function ProfilePage({ onOpenAddModal }) {
     todayCount: 0,
     mtdAverage: null,
   });
+  const [prefs, setPrefs] = useState(loadPreferences);
+
+  function updatePref(key, value) {
+    setPrefs((prev) => {
+      const next = { ...prev, [key]: value };
+      try {
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     setName(user?.name || '');
@@ -313,6 +345,72 @@ export default function ProfilePage({ onOpenAddModal }) {
                 {savingPassword ? 'Updating...' : 'Update Password'}
               </button>
             </form>
+          </div>
+        </section>
+
+        <section
+          className="card panel-card animate-enter"
+          style={{ animationDelay: '180ms', marginTop: '1.15rem' }}
+        >
+          <div className="panel-header">
+            <div>
+              <h3>Preferences</h3>
+              <p className="muted-text">
+                Customize display formats and daily reading reminders.
+              </p>
+            </div>
+          </div>
+
+          <div className="preferences-list">
+            <div className="preference-row">
+              <div className="preference-meta">
+                <strong>Date Format</strong>
+                <span>Choose how dates appear across your reports</span>
+              </div>
+              <select
+                className="preference-select"
+                aria-label="Date Format"
+                value={prefs.dateFormat}
+                onChange={(e) => updatePref('dateFormat', e.target.value)}
+              >
+                <option value="DD-MM-YYYY">DD-MM-YYYY</option>
+                <option value="MM-DD-YYYY">MM-DD-YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              </select>
+            </div>
+
+            <div className="preference-row">
+              <div className="preference-meta">
+                <strong>Time Format</strong>
+                <span>Display meal slots and timestamps in 12h or 24h</span>
+              </div>
+              <select
+                className="preference-select"
+                aria-label="Time Format"
+                value={prefs.timeFormat}
+                onChange={(e) => updatePref('timeFormat', e.target.value)}
+              >
+                <option value="12 Hours">12 Hours</option>
+                <option value="24 Hours">24 Hours</option>
+              </select>
+            </div>
+
+            <div className="preference-row">
+              <div className="preference-meta">
+                <strong>Notifications</strong>
+                <span>Get reminders for daily glucose readings</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs.notifications}
+                aria-label="Toggle daily reading notifications"
+                className={`toggle-switch ${prefs.notifications ? 'on' : ''}`}
+                onClick={() => updatePref('notifications', !prefs.notifications)}
+              >
+                <span className="toggle-thumb" />
+              </button>
+            </div>
           </div>
         </section>
       </main>

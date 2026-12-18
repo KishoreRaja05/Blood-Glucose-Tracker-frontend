@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import BrandDroplet from '../components/BrandDroplet';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -55,9 +56,7 @@ export default function RegisterPage() {
         </button>
 
         <div className="brand-mark">
-          <span className="brand-dot" aria-hidden="true">
-            S
-          </span>
+          <BrandDroplet />
           <div>
             <h1>Sweety</h1>
             <p className="muted-text">Daily Blood Glucose Tracker</p>

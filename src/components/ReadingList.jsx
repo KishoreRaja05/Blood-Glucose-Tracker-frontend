@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import { getGlucoseBand } from '../utils/readingValidation';
+import GlucoseLoader from './GlucoseLoader';
 
 export default function ReadingList({
   readings,
@@ -24,11 +26,7 @@ export default function ReadingList({
       </div>
 
       {loading ? (
-        <div className="list-skeleton" aria-busy="true">
-          <div className="skeleton-row" />
-          <div className="skeleton-row" />
-          <div className="skeleton-row" />
-        </div>
+        <GlucoseLoader label="Preparing your daily readings..." compact />
       ) : readings.length === 0 ? (
         <div className="empty-state">
           <div className="empty-icon" aria-hidden="true">
@@ -57,12 +55,12 @@ export default function ReadingList({
             const isDeleting = deletingId === reading.id;
 
             return (
-              <li
+              <motion.li
                 key={reading.id}
-                className={`reading-item animate-row ${
-                  isEditing ? 'editing' : ''
-                }`}
-                style={{ animationDelay: `${index * 45}ms` }}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.25, delay: index * 0.045 }}
+                className={`reading-item ${isEditing ? 'editing' : ''}`}
               >
                 <div className="reading-main">
                   <div className="reading-slot-row">
@@ -95,7 +93,7 @@ export default function ReadingList({
                     {isDeleting ? 'Deleting...' : 'Delete'}
                   </button>
                 </div>
-              </li>
+              </motion.li>
             );
           })}
         </ul>

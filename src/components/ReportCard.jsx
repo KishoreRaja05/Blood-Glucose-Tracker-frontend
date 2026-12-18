@@ -1,3 +1,5 @@
+import { motion } from 'motion/react';
+
 export default function ReportCard({
   title,
   accent,
@@ -10,9 +12,11 @@ export default function ReportCard({
   const hasData = stats && stats.count > 0;
 
   return (
-    <section
-      className={`card report-card report-${accent} animate-enter`}
-      style={{ animationDelay: `${animationDelay}ms` }}
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: animationDelay / 1000, ease: [0.22, 1, 0.36, 1] }}
+      className={`card report-card report-${accent}`}
     >
       <div className="report-header">
         <div>
@@ -44,31 +48,57 @@ export default function ReportCard({
         <div className="stats-grid">
           <div className="stat-tile">
             <span className="stat-label">Average</span>
-            <strong className="stat-value highlight">
+            <motion.strong
+              key={`avg-${stats.average}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="stat-value highlight"
+            >
               {Number(stats.average).toFixed(1)}
               <small> mg/dl</small>
-            </strong>
+            </motion.strong>
           </div>
           <div className="stat-tile">
             <span className="stat-label">Highest</span>
-            <strong className="stat-value">
+            <motion.strong
+              key={`high-${stats.highest}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="stat-value"
+            >
               {stats.highest}
               <small> mg/dl</small>
-            </strong>
+            </motion.strong>
           </div>
           <div className="stat-tile">
             <span className="stat-label">Lowest</span>
-            <strong className="stat-value">
+            <motion.strong
+              key={`low-${stats.lowest}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="stat-value"
+            >
               {stats.lowest}
               <small> mg/dl</small>
-            </strong>
+            </motion.strong>
           </div>
           <div className="stat-tile">
             <span className="stat-label">Readings</span>
-            <strong className="stat-value">{stats.count}</strong>
+            <motion.strong
+              key={`cnt-${stats.count}`}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className="stat-value"
+            >
+              {stats.count}
+            </motion.strong>
           </div>
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }

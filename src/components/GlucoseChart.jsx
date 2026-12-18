@@ -1,13 +1,15 @@
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import GlucoseLoader from './GlucoseLoader';
 
 function buildDailyTrendData(readings) {
   const byDate = new Map();
@@ -69,7 +71,7 @@ export default function GlucoseChart({ readings, rangeLabel, loading }) {
       </div>
 
       {loading ? (
-        <div className="skeleton-chart" aria-busy="true" />
+        <GlucoseLoader label="Preparing your glucose insights..." compact />
       ) : data.length === 0 ? (
         <div className="empty-state compact">
           <div className="empty-icon" aria-hidden="true">
@@ -79,43 +81,59 @@ export default function GlucoseChart({ readings, rangeLabel, loading }) {
         </div>
       ) : (
         <div className="chart-wrapper">
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart
+          <ResponsiveContainer width="100%" height={256}>
+            <ComposedChart
               data={data}
-              margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
+              margin={{ top: 10, right: 18, left: -12, bottom: 4 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <defs>
+                <linearGradient id="glucoseAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8175B7" stopOpacity={0.28} />
+                  <stop offset="100%" stopColor="#E9DDF5" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#EAE5F2" />
               <XAxis
                 dataKey="dayLabel"
-                tick={{ fontSize: 12, fill: '#475569' }}
-                stroke="#cbd5e1"
+                tick={{ fontSize: 12, fill: '#77738A' }}
+                stroke="#D8D0E8"
               />
               <YAxis
                 domain={[40, 'auto']}
-                tick={{ fontSize: 12, fill: '#475569' }}
-                stroke="#cbd5e1"
+                tick={{ fontSize: 12, fill: '#77738A' }}
+                stroke="#D8D0E8"
               />
               <Tooltip content={<CustomTooltip />} />
               <ReferenceLine
                 y={140}
-                stroke="#14b8a6"
+                stroke="#8175B7"
                 strokeDasharray="4 4"
                 label={{
                   value: '140',
                   position: 'right',
-                  fill: '#0f766e',
+                  fill: '#66549B',
                   fontSize: 11,
                 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="average"
+                fill="url(#glucoseAreaGrad)"
+                stroke="none"
+                isAnimationActive={true}
+                animationDuration={750}
               />
               <Line
                 type="monotone"
                 dataKey="average"
-                stroke="#0d9488"
+                stroke="#66549B"
                 strokeWidth={3}
-                dot={{ r: 4, fill: '#0d9488', strokeWidth: 2, stroke: '#fff' }}
-                activeDot={{ r: 6 }}
+                dot={{ r: 4, fill: '#8175B7', strokeWidth: 2, stroke: '#ffffff' }}
+                activeDot={{ r: 6, fill: '#66549B', stroke: '#ffffff', strokeWidth: 2 }}
+                isAnimationActive={true}
+                animationDuration={850}
               />
-            </LineChart>
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       )}
