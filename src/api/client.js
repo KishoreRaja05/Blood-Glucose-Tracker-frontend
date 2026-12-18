@@ -1,5 +1,11 @@
-const API_BASE_URL =
+const rawApiUrl =
   import.meta.env.VITE_API_URL || 'http://localhost:8003/api';
+const trimmedApiUrl = rawApiUrl.replace(/\/+$/, '');
+// The API mounts every route under /api. Accept a bare origin in VITE_API_URL
+// (e.g. https://sweety-api.onrender.com) without breaking local /api defaults.
+const API_BASE_URL = /\/api$/i.test(trimmedApiUrl)
+  ? trimmedApiUrl
+  : `${trimmedApiUrl}/api`;
 
 const TOKEN_KEY = 'sweety_token';
 
