@@ -34,3 +34,92 @@ describe('API base URL normalization', () => {
     );
   });
 });
+
+describe('readingsApi.list query parameters', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('includes date range, slot, value range, and pagination filters', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ readings: [], pagination: {} }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { readingsApi } = await loadClient('http://localhost:8003/api');
+    await readingsApi.list({
+      from: '2026-12-01',
+      to: '2026-12-18',
+      slot: 'After lunch',
+      minValue: 100,
+      maxValue: 200,
+      page: 2,
+      limit: 5,
+    });
+
+    const requestedUrl = fetchMock.mock.calls[0][0];
+    const url = new URL(requestedUrl);
+    expect(url.pathname).toBe('/api/readings');
+    expect(Object.fromEntries(url.searchParams.entries())).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-18',
+      slot: 'After lunch',
+      minValue: '100',
+      maxValue: '200',
+      page: '2',
+      limit: '5',
+    });
+  });
+});
+
+describe('doctorApi read-only query parameters', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends patient and filter parameters to readings and analytics', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({}),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { doctorApi } = await loadClient('http://localhost:8003/api');
+    const params = {
+      patientId: 2,
+      from: '2026-12-01',
+      to: '2026-12-18',
+      slot: 'After lunch',
+      minValue: 100,
+      maxValue: 200,
+    };
+    await doctorApi.listReadings({ ...params, page: 1, limit: 5 });
+    await doctorApi.getAnalytics(params);
+
+    const readingsUrl = new URL(fetchMock.mock.calls[0][0]);
+    const analyticsUrl = new URL(fetchMock.mock.calls[1][0]);
+    expect(readingsUrl.pathname).toBe('/api/doctor/readings');
+    expect(analyticsUrl.pathname).toBe('/api/doctor/analytics');
+    expect(Object.fromEntries(readingsUrl.searchParams.entries())).toEqual({
+      patientId: '2',
+      from: '2026-12-01',
+      to: '2026-12-18',
+      slot: 'After lunch',
+      minValue: '100',
+      maxValue: '200',
+      page: '1',
+      limit: '5',
+    });
+    expect(Object.fromEntries(analyticsUrl.searchParams.entries())).toEqual({
+      patientId: '2',
+      from: '2026-12-01',
+      to: '2026-12-18',
+      slot: 'After lunch',
+      minValue: '100',
+      maxValue: '200',
+    });
+  });
+});

@@ -62,15 +62,26 @@ export const authApi = {
     }),
 };
 
+function buildReadingsQuery(params = {}) {
+  const query = new URLSearchParams();
+  for (const key of ['date', 'from', 'to', 'slot', 'patientId']) {
+    const value = params[key];
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  }
+  for (const key of ['minValue', 'maxValue', 'page', 'limit']) {
+    const value = params[key];
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  }
+  return query.toString();
+}
+
 export const readingsApi = {
   list: (params = {}) => {
-    const query = new URLSearchParams();
-    if (params.date) query.set('date', params.date);
-    if (params.from) query.set('from', params.from);
-    if (params.to) query.set('to', params.to);
-    if (params.page) query.set('page', String(params.page));
-    if (params.limit) query.set('limit', String(params.limit));
-    const qs = query.toString();
+    const qs = buildReadingsQuery(params);
     return apiRequest(`/readings${qs ? `?${qs}` : ''}`);
   },
   create: (payload) =>
@@ -131,5 +142,13 @@ export const doctorApi = {
   getPatientReports: (patientId, date) => {
     const qs = date ? `?date=${encodeURIComponent(date)}` : '';
     return apiRequest(`/doctor/patients/${patientId}/reports${qs}`);
+  },
+  listReadings: (params = {}) => {
+    const qs = buildReadingsQuery(params);
+    return apiRequest(`/doctor/readings${qs ? `?${qs}` : ''}`);
+  },
+  getAnalytics: (params = {}) => {
+    const qs = buildReadingsQuery(params);
+    return apiRequest(`/doctor/analytics${qs ? `?${qs}` : ''}`);
   },
 };

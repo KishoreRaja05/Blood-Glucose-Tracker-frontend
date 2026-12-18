@@ -1570,6 +1570,8 @@ h4 {
 .landing-nav-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.6rem;
 }
 
@@ -2285,6 +2287,160 @@ h4 {
   gap: 0.85rem;
 }
 
+/* All Readings (Paginated History) */
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.95rem;
+}
+
+.filters-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.readings-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.readings-table-head,
+.readings-table-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) minmax(150px, 1.4fr) minmax(110px, 1fr) minmax(110px, 0.9fr);
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.72rem 0.9rem;
+}
+
+.readings-table-head {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.readings-table-row {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: var(--shadow-xs);
+  font-size: 0.9rem;
+}
+
+.readings-table-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-deep);
+}
+
+.readings-table-value small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.pagination-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pagination-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Doctor Assigned-Patient Readings & Analytics */
+.doctor-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.95rem;
+}
+
+.doctor-readings-table .readings-table-head,
+.doctor-readings-table .readings-table-row {
+  grid-template-columns:
+    minmax(120px, 1.1fr) minmax(130px, 1.2fr) minmax(140px, 1.3fr)
+    minmax(100px, 0.9fr) minmax(110px, 0.9fr);
+}
+
+.band-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.band-bar-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 40px;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.band-bar-row > strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.band-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(120, 105, 155, 0.12);
+  overflow: hidden;
+}
+
+.band-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.35s ease;
+}
+
+.band-fill-low {
+  background: var(--coral-low);
+}
+
+.band-fill-normal {
+  background: var(--teal-range);
+}
+
+.band-fill-elevated {
+  background: var(--amber-elevated);
+}
+
+.band-fill-high {
+  background: #9f232f;
+}
+
 /* Doctor Patient Portal */
 .doctor-patients-panel {
   margin-bottom: 1.25rem;
@@ -2349,6 +2505,11 @@ h4 {
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
   .reports-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-grid,
+  .doctor-filters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -2454,6 +2615,43 @@ h4 {
   .toolbar-right {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .readings-table-head {
+    display: none;
+  }
+
+  .readings-table-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem 0.75rem;
+  }
+
+  .pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filters-grid,
+  .doctor-filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .band-bar-row {
+    grid-template-columns: 1fr 40px;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .band-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .filters-actions {
+    width: 100%;
+  }
+
+  .filters-actions .btn {
+    flex: 1;
   }
 }
 
